@@ -1,0 +1,11 @@
+{
+  "name": "@autoship/runner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@autoship/agents": "workspace:*",
+    "@autoship/core": "workspace:*",
+    "zod": "^4.1.0"
+  }
+}

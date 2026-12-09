@@ -1,0 +1,26 @@
+{
+  "name": "autoship",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "autoship": "tsx apps/runner/src/cli.ts",
+    "kit:install": "tsx packages/agents/src/install-kit.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test 'apps/**/*.test.ts' 'packages/**/*.test.ts'"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "onFail": "error"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@autoship/agents",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./install-kit": "./src/install-kit.ts"
+  },
+  "dependencies": {
+    "@autoship/core": "workspace:*"
+  }
+}
