@@ -9,6 +9,7 @@ import { installKit } from "@autoship/agents/install-kit";
 import { GoDaddyDns, HostingerDns } from "./adapters/dns.ts";
 import { AUTOSHIP_HOME, projectPaths } from "./config.ts";
 import { terminalGate } from "./gates.ts";
+import { acquireLock, stopRunner } from "./lock.ts";
 import { LogStreamer } from "./log.ts";
 import { Orchestrator } from "./orchestrator.ts";
 import { SECRET_NAMES, SecretStore } from "./secrets.ts";
@@ -54,6 +55,7 @@ function mustLatest(slug: string | undefined): Job {
 }
 
 async function drive(job: Job): Promise<void> {
+  acquireLock(job.project.slug);
   const done = await orchestrator(job.project.slug).run(job);
   printJob(done);
   if (done.status === "FAILED") process.exitCode = 1;
@@ -137,6 +139,7 @@ async function cmdGate(slug: string | undefined, decision: "approved" | "changes
   const gate = job.status === "AWAIT_DESIGN_APPROVAL" ? "design" : job.status === "AWAIT_DEPLOY_APPROVAL" ? "deploy" : undefined;
   if (!gate) throw new Error(`${job.project.slug} is not waiting at a gate (status ${job.status})`);
   if (decision === "changes_requested" && !comment) throw new Error("Say what should change");
+  acquireLock(job.project.slug); // before recording the decision, so a busy runner is never raced
   orchestrator(job.project.slug).decide(job, gate, decision, comment);
   await drive(job);
 }
@@ -157,7 +160,11 @@ async function cmdDoctor(): Promise<void> {
   console.log("Logins and tokens:");
   await check("Claude Code (plan login)", async () => {
     if (process.env.ANTHROPIC_API_KEY) console.log("    note: ANTHROPIC_API_KEY is set; the runner strips it so jobs use your plan");
-    return ok("claude", ["auth", "status"]);
+    const r = await run("claude", ["auth", "status"]);
+    const s = JSON.parse(r.stdout || "{}") as { loggedIn?: boolean; authMethod?: string };
+    if (!s.loggedIn) throw new Error("not signed in: run `claude` and log in with your plan");
+    if (s.authMethod !== "claude.ai") throw new Error(`signed in via ${s.authMethod}; sign in with your Claude plan instead`);
+    return "✓ signed in with your Claude plan";
   });
   await check("GitHub (gh)", () => ok("gh", ["auth", "status", "--active"], { GH_TOKEN: process.env.GH_TOKEN }));
   await check("Supabase token", async () => {
@@ -243,7 +250,8 @@ async function main(): Promise<void> {
     case "changes":
       return cmdGate(rest[0], "changes_requested", rest.slice(1).join(" "));
     case "cancel": {
-      const job = mustLatest(rest[0]);
+      if (rest[0] && (await stopRunner(rest[0]))) console.log("Stopped the running runner.");
+      const job = mustLatest(rest[0]); // reload after the runner stopped
       store.transition(job, "CANCELLED", "cancelled by you");
       return printJob(job);
     }

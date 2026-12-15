@@ -17,7 +17,8 @@ doc ─► INTAKE ─► WORKSPACE ─► DESIGN ─► [Gate A] ─► DATABASE
 | 0. Agent kit | ✅ | `packages/agents`: 5 agent prompts + `.claude/` subagents and slash commands (`/intake /design /db /build /qa /ship /mobile`) |
 | 1. Runner CLI | ✅ | `apps/runner`: orchestrator, `ClaudeSession`, Git / Supabase / Vercel / EAS / DNS adapters, terminal gates, usage-limit pause + resume |
 | 3. Domain + hardening | ✅ in runner | Hostinger + GoDaddy DNS, log redaction, retry; manual-DNS fallback |
-| 2. Platform backend + web panel | next | Supabase tables, Edge Functions, `apps/web` |
+| 2. Web panel (local) | ✅ | `apps/web`: `pnpm dev` → http://localhost:3000 — new job + upload, live log, gates, retry/cancel, setup check |
+| 2b. Supabase-backed panel | later | jobs in Supabase so the panel works away from your Mac |
 | 4. Mobile control app | later | `apps/mobile` to approve from your phone |
 
 ## Setup (once)
@@ -44,7 +45,20 @@ Tokens can go in the repo-root `.env` (git-ignored), your shell environment (win
 
 Secrets never enter a student repo, a Claude prompt or a log: the runner strips them from every Claude session and masks them in logs.
 
-## Run a project
+## Use the panel
+
+```bash
+pnpm dev                      # http://localhost:3000
+```
+
+- **Jobs**: start a job (student, repo, document, Website/Android/iOS), follow the live log, approve or request changes at both gates, retry or cancel.
+- **Setup**: the same checks as `pnpm autoship doctor`.
+
+The panel starts the same runner CLI described below, so you can mix the panel and the terminal; a lock stops two runners from working on one project. It only answers on this Mac. To open it from your phone on the same Wi-Fi, set `PANEL_PASSWORD` in `.env` and run `pnpm dev:lan`, then open `http://<your-mac's-ip>:3000`.
+
+Keep the Mac awake while a job runs: the runner works on your machine.
+
+## Run a project from the terminal
 
 ```bash
 # Website only

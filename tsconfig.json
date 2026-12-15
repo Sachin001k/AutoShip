@@ -10,7 +10,12 @@
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["apps/*/src/**/*.ts", "packages/*/src/**/*.ts"]
+  "include": [
+    "apps/runner/src/**/*.ts",
+    "packages/*/src/**/*.ts"
+  ]
 }

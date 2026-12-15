@@ -49,4 +49,4 @@ Any Claude stage can end in `PAUSED_LIMIT`; the runner waits for the reset time 
 
 - Runner machine: laptop or always-on box.
 - Should Vercel preview deploys / EAS preview builds run automatically before Gate B? (Today: manual command in the README.)
-- Phase 2: Supabase platform backend + web control panel; Phase 4: phone app for approvals.
+- Phase 2 is built as a **local** panel (`apps/web`, decided 2026-12-15): it reads the runner's job files and starts the runner CLI for every action; a per-project lock (`runner.pid`) keeps the panel and the terminal from driving one job twice. A Supabase-backed version (approve from anywhere) and the phone app (Phase 4) remain later work.
